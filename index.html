@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T07 KerSeal - Phần mềm nén và giải nén bảo mật</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip cho nén & giải nén ZIP thực tế trên trình duyệt -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Phông chữ Inter & JetBrains Mono sắc nét -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+          },
+          colors: {
+            icebg: '#f2f6fc',
+            surface: '#ffffff',
+            cardblue: '#f8fbff',
+            navydeep: '#102a4c',
+            navymid: '#163a68',
+            royal: '#1d4ed8',
+            royalhover: '#1e40af',
+            line: '#cbd8ea',
+            linebright: '#94b0d6',
+            goldbadge: '#facc15',
+            crimsonbadge: '#b91c1c',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-icebg text-slate-900 font-sans text-base">
+
+  <!-- HEADER XANH NAVY ĐẬM ĐỒNG BỘ HUY HIỆU HỌC VIỆN & ĐƠN VỊ T07 -->
+  <header class="bg-navydeep text-white border-b-2 border-goldbadge/80 px-5 sm:px-7 py-4 shadow-sm">
+    <div class="max-w-[1280px] mx-auto flex items-center gap-4 min-w-0">
+      <div class="relative w-16 h-16 rounded-full bg-white border-2 border-goldbadge flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+        <img
+          id="academyLogoImg"
+          src="https://upload.wikimedia.org/wikipedia/vi/b/b7/Logo_H%E1%BB%8Dc_vi%E1%BB%87n_K%E1%BB%B9_thu%E1%BA%ADt_v%C3%A0_C%C3%B4ng_ngh%E1%BB%87_An_ninh_n%C4%83m_2025.png"
+          alt="Logo Học viện Kỹ thuật và Công nghệ An ninh"
+          class="w-full h-full object-contain p-1 logo-img-sharp"
+          referrerpolicy="no-referrer"
+        />
+        <canvas id="t07EmblemCanvas" width="128" height="128" class="hidden w-full h-full"></canvas>
+      </div>
+
+      <div class="min-w-0">
+        <div class="text-xs font-bold tracking-wider uppercase text-amber-300 truncate">
+          HỌC VIỆN KỸ THUẬT VÀ CÔNG NGHỆ AN NINH · KHOA CÔNG NGHỆ VÀ AN TOÀN THÔNG TIN
+        </div>
+        <div class="flex items-center gap-3 flex-wrap mt-1">
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-white">
+            T07 KerSeal - Phần mềm nén và giải nén bảo mật
+          </h1>
+          <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded bg-white/15 text-amber-200 border border-amber-300/40">
+            WEB ONLINE v1.0
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- THANH ĐIỀU HƯỚNG CHỨC NĂNG -->
+  <nav class="bg-cardblue border-b border-line px-5 sm:px-7" aria-label="Điều hướng chức năng">
+    <div class="max-w-[1280px] mx-auto flex items-center gap-2 overflow-x-auto pt-3">
+      <button type="button" data-tab="compress"
+        class="nav-tab px-5 py-3 rounded-t-xl text-sm font-bold border border-b-0 bg-surface text-royal border-line transition cursor-pointer whitespace-nowrap flex items-center gap-2 shadow-2xs">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
+        </svg>
+        <span>1. Nén Tệp / Thư Mục</span>
+      </button>
+
+      <button type="button" data-tab="extract"
+        class="nav-tab px-5 py-3 rounded-t-xl text-sm font-semibold border border-transparent text-slate-600 hover:text-navydeep hover:bg-white/60 transition cursor-pointer whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <span>2. Quét Rủi Ro &amp; Giải Nén An Toàn</span>
+      </button>
+
+      <button type="button" data-tab="sha256"
+        class="nav-tab px-5 py-3 rounded-t-xl text-sm font-semibold border border-transparent text-slate-600 hover:text-navydeep hover:bg-white/60 transition cursor-pointer whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>3. Xác Minh SHA-256</span>
+      </button>
+
+      <button type="button" data-tab="recover"
+        class="nav-tab px-5 py-3 rounded-t-xl text-sm font-semibold border border-transparent text-slate-600 hover:text-navydeep hover:bg-white/60 transition cursor-pointer whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
+        </svg>
+        <span>4. Phục Hồi Tệp Lỗi</span>
+      </button>
+
+      <button type="button" data-tab="crypto"
+        class="nav-tab px-5 py-3 rounded-t-xl text-sm font-semibold border border-transparent text-slate-600 hover:text-navydeep hover:bg-white/60 transition cursor-pointer whitespace-nowrap flex items-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        <span>5. Khóa / Mở Mật Khẩu Tệp</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Banner thông báo trạng thái -->
+  <div id="toastBar" class="hidden max-w-[1280px] w-full mx-auto px-5 sm:px-7 pt-5">
+    <div id="toastInner" class="px-5 py-3.5 rounded-xl border text-sm font-semibold flex items-center justify-between gap-4 shadow-xs">
+      <span id="toastMsg"></span>
+      <button id="btnCloseToast" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900/10 hover:bg-slate-900/20 cursor-pointer shrink-0">
+        Đóng
+      </button>
+    </div>
+  </div>
+
+  <!-- KHUNG NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-[1280px] w-full mx-auto p-5 sm:p-7 space-y-6">
+
+    <!-- TAB 1: NÉN TỆP / THƯ MỤC -->
+    <section id="tab-compress" class="tab-view space-y-6">
+      <div class="bg-surface border border-line rounded-2xl p-6 sm:p-7 shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-line">
+          <h2 class="text-lg sm:text-xl font-bold text-navydeep">Nén tệp tin hoặc thư mục thành gói .ZIP</h2>
+          <div class="flex items-center gap-2.5">
+            <button id="btnSelectFiles" type="button"
+              class="px-4 py-2 rounded-xl text-sm font-semibold bg-cardblue hover:bg-blue-100 text-royal border border-blue-300 transition cursor-pointer">
+              + Chọn tệp
+            </button>
+            <button id="btnSelectFolder" type="button"
+              class="px-4 py-2 rounded-xl text-sm font-semibold bg-white hover:bg-slate-100 text-navydeep border border-linebright transition cursor-pointer">
+              + Chọn thư mục
+            </button>
+            <input id="filePickerCompress" type="file" multiple class="hidden" />
+            <input id="folderPickerCompress" type="file" webkitdirectory directory multiple class="hidden" />
+          </div>
+        </div>
+
+        <div id="dropCompress"
+          class="border-2 border-dashed border-linebright hover:border-royal rounded-2xl p-9 text-center bg-cardblue transition cursor-pointer">
+          <p class="text-base font-bold text-navydeep">Kéo thả tệp hoặc thư mục vào đây để nén</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between text-sm">
+            <span id="compressQueueLabel" class="font-bold text-navydeep">Danh sách tệp chờ nén (0 tệp)</span>
+            <button id="btnClearQueue" type="button" class="text-crimsonbadge hover:underline font-semibold cursor-pointer">
+              Xóa tất cả
+            </button>
+          </div>
+          <div id="compressQueueList" class="min-h-[120px] max-h-64 overflow-y-auto rounded-xl border border-line bg-cardblue divide-y divide-line">
+            <div class="p-6 text-center text-sm text-slate-500">Chưa có tệp nào được chọn.</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end pt-1">
+          <div class="sm:col-span-4">
+            <label for="zipOutputName" class="block text-sm font-semibold text-slate-700 mb-1.5">Tên gói .ZIP xuất ra</label>
+            <input id="zipOutputName" type="text" value="t07_kerseal_goi_du_lieu.zip"
+              class="w-full font-mono text-sm bg-white border border-linebright focus:border-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-900" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="compressPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">Mật khẩu khóa</label>
+            <input id="compressPassword" type="password" placeholder="Tùy chọn..."
+              class="w-full text-sm bg-white border border-linebright focus:border-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-900" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="deflateLevel" class="block text-sm font-semibold text-slate-700 mb-1.5">Mức nén</label>
+            <select id="deflateLevel"
+              class="w-full text-sm bg-white border border-linebright focus:border-royal focus:outline-none rounded-xl px-3 py-2.5 text-slate-900">
+              <option value="6" selected>Chuẩn (6)</option>
+              <option value="9">Tối đa (9)</option>
+              <option value="1">Nhanh (1)</option>
+              <option value="0">Lưu thô (0)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <button id="btnStartCompress" type="button"
+              class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-royal hover:bg-royalhover text-white transition cursor-pointer shadow-xs">
+              Thực hiện nén
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="compressOutputBox" class="hidden bg-surface border-2 border-royal/40 rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+            <h3 class="text-base font-bold text-navydeep">Kết quả nén &amp; niêm phong toàn vẹn</h3>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button id="btnInspectCreated" type="button"
+              class="px-4 py-2 rounded-xl text-sm font-semibold bg-cardblue hover:bg-blue-100 text-royal border border-blue-300 cursor-pointer">
+              Kiểm tra gói vừa tạo
+            </button>
+            <button id="btnDownloadCreated" type="button"
+              class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer">
+              Tải xuống gói nén
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div class="bg-cardblue border border-line rounded-xl p-4">
+            <div class="text-xs text-slate-500 font-medium">Tệp đầu ra</div>
+            <div id="outFileLabel" class="font-mono font-bold text-navydeep mt-1.5 truncate"></div>
+          </div>
+          <div class="bg-cardblue border border-line rounded-xl p-4">
+            <div class="text-xs text-slate-500 font-medium">Dung lượng gốc → nén</div>
+            <div id="outSizeLabel" class="font-mono font-bold text-royal mt-1.5"></div>
+          </div>
+          <div class="bg-cardblue border border-line rounded-xl p-4">
+            <div class="text-xs text-slate-500 font-medium">Bảo vệ mật khẩu</div>
+            <div id="outLockLabel" class="font-mono font-bold text-slate-800 mt-1.5"></div>
+          </div>
+        </div>
+
+        <div class="bg-cardblue border border-line rounded-xl p-4">
+          <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5">
+            <span class="font-semibold">Mã băm SHA-256:</span>
+            <div class="flex items-center gap-3.5">
+              <button id="btnCopyOutSha" type="button" class="text-royal hover:underline font-semibold cursor-pointer">Sao chép</button>
+              <button id="btnDownloadOutShaFile" type="button" class="text-navydeep hover:underline font-semibold cursor-pointer">Tải .sha256</button>
+            </div>
+          </div>
+          <div id="outShaLabel" class="font-mono text-sm font-semibold text-navydeep break-all select-all"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUÉT RỦI RO & GIẢI NÉN AN TOÀN ĐA ĐỊNH DẠNG -->
+    <section id="tab-extract" class="tab-view hidden space-y-6">
+      <div class="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-line">
+          <h2 class="text-lg sm:text-xl font-bold text-navydeep">Quét rủi ro &amp; Giải nén an toàn</h2>
+          <button id="btnPickArchiveExtract" type="button"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-royal hover:bg-royalhover text-white transition cursor-pointer">
+            Chọn tệp lưu trữ
+          </button>
+          <input id="filePickerExtract" type="file" class="hidden" />
+        </div>
+
+        <div id="dropExtract"
+          class="border-2 border-dashed border-linebright hover:border-royal rounded-2xl p-9 text-center bg-cardblue transition cursor-pointer">
+          <p class="text-base font-bold text-navydeep">Kéo thả tệp lưu trữ (.zip, .tar.gz, .tar, .gz, .7z, .kseal...) vào đây</p>
+        </div>
+      </div>
+
+      <div id="extractReportPanel" class="hidden space-y-6">
+        <div class="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h3 id="repArchiveName" class="font-mono text-base sm:text-lg font-bold text-navydeep"></h3>
+                <span id="repFormatBadge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-blue-100 text-royal border border-blue-300"></span>
+                <span id="repRiskBadge" class="text-xs font-bold px-3 py-0.5 rounded border"></span>
+              </div>
+              <p id="repArchiveSha" class="font-mono text-xs text-slate-500 mt-1.5 break-all"></p>
+            </div>
+
+            <button id="btnDownloadCleanZip" type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer">
+              Tải gói sạch (.ZIP)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+            <div class="bg-cardblue border border-line rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-medium">Số mục tệp</div>
+              <div id="repCount" class="font-mono font-bold text-base text-navydeep mt-1"></div>
+            </div>
+            <div class="bg-cardblue border border-line rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-medium">Kích thước gói</div>
+              <div id="repCompSize" class="font-mono font-bold text-base text-slate-800 mt-1"></div>
+            </div>
+            <div class="bg-cardblue border border-line rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-medium">Tổng sau giải nén</div>
+              <div id="repUncompSize" class="font-mono font-bold text-base text-royal mt-1"></div>
+            </div>
+            <div class="bg-cardblue border border-line rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-medium">Tỷ lệ giải nén / nén</div>
+              <div id="repRatio" class="font-mono font-bold text-base text-amber-700 mt-1"></div>
+            </div>
+          </div>
+
+          <div id="repAlertsContainer" class="space-y-2.5"></div>
+
+          <div id="overrideRiskBox" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-sm font-semibold text-rose-900">Mục nguy hiểm đang khóa mặc định</span>
+            <label class="flex items-center gap-2 text-sm font-bold text-rose-800 cursor-pointer select-none">
+              <input id="chkOverrideRisk" type="checkbox" class="w-4 h-4 accent-rose-700 cursor-pointer" />
+              <span>Cho phép tải tệp có cảnh báo</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-line rounded-2xl overflow-hidden shadow-xs">
+          <div class="px-6 py-4 bg-cardblue border-b border-line flex items-center justify-between">
+            <h3 class="text-base font-bold text-navydeep">Danh sách tệp thành phần</h3>
+          </div>
+          <div id="repEntriesContainer" class="divide-y divide-line max-h-[420px] overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: XÁC MINH SHA-256 -->
+    <section id="tab-sha256" class="tab-view hidden space-y-6">
+      <div class="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-line">
+          <h2 class="text-lg sm:text-xl font-bold text-navydeep">Tính &amp; Đối chiếu mã băm SHA-256</h2>
+          <button id="btnPickShaFile" type="button"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-royal hover:bg-royalhover text-white transition cursor-pointer">
+            Chọn tệp cần kiểm tra
+          </button>
+          <input id="filePickerSha" type="file" class="hidden" />
+        </div>
+
+        <div id="dropSha"
+          class="border-2 border-dashed border-linebright hover:border-royal rounded-2xl p-9 text-center bg-cardblue transition cursor-pointer">
+          <p class="text-base font-bold text-navydeep">Kéo thả tệp bất kỳ vào đây để tính mã SHA-256</p>
+        </div>
+
+        <div id="shaVerifyBox" class="hidden space-y-4 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="bg-cardblue border border-line rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-medium">Tên tệp</div>
+              <div id="shaFileName" class="font-mono font-bold text-navydeep mt-1 truncate"></div>
+            </div>
+            <div class="bg-cardblue border border-line rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-medium">Dung lượng</div>
+              <div id="shaFileSize" class="font-mono font-bold text-royal mt-1"></div>
+            </div>
+          </div>
+
+          <div class="bg-cardblue border border-line rounded-xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5">
+              <span class="font-semibold">Mã SHA-256 thực tế:</span>
+              <button id="btnCopyShaActual" type="button" class="text-royal hover:underline font-semibold cursor-pointer">Sao chép</button>
+            </div>
+            <div id="shaActualDisplay" class="font-mono text-sm font-semibold text-navydeep break-all select-all"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="shaExpectedInput" type="text" placeholder="Nhập hoặc dán mã SHA-256 kỳ vọng..."
+              class="flex-1 font-mono text-sm bg-white border border-linebright focus:border-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-900" />
+            <button id="btnRunShaCompare" type="button"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-navydeep hover:bg-navymid text-white cursor-pointer shrink-0">
+              Đối chiếu mã
+            </button>
+          </div>
+
+          <div id="shaCompareResult" class="hidden rounded-xl border p-4 text-sm font-bold"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PHỤC HỒI TỪNG PHẦN TỆP .ZIP LỖI -->
+    <section id="tab-recover" class="tab-view hidden space-y-6">
+      <div class="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-line">
+          <h2 class="text-lg sm:text-xl font-bold text-navydeep">Phục hồi từng phần tệp .ZIP lỗi</h2>
+          <button id="btnPickRecoverFile" type="button"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-royal hover:bg-royalhover text-white cursor-pointer">
+            Chọn tệp ZIP lỗi
+          </button>
+          <input id="filePickerRecover" type="file" accept=".zip,application/zip" class="hidden" />
+        </div>
+
+        <div id="dropRecover"
+          class="border-2 border-dashed border-linebright hover:border-royal rounded-2xl p-9 text-center bg-cardblue transition cursor-pointer">
+          <p class="text-base font-bold text-navydeep">Kéo thả tệp .ZIP bị lỗi vào đây để phục hồi</p>
+        </div>
+
+        <div id="recoverResultPanel" class="hidden space-y-5 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
+            <div>
+              <h3 id="recTitle" class="font-mono text-base font-bold text-navydeep"></h3>
+              <p id="recSummary" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <button id="btnDownloadRecoveredZip" type="button"
+              class="hidden px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer">
+              Tải gói tệp đã cứu (.ZIP)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="rounded-xl border border-emerald-300 bg-emerald-50/70 p-4">
+              <div class="text-sm font-bold text-emerald-900 mb-3 flex items-center justify-between">
+                <span>Tệp khôi phục thành công</span>
+                <span id="recOkCount" class="font-mono px-2.5 py-0.5 rounded bg-emerald-200 text-emerald-900">0</span>
+              </div>
+              <div id="recOkList" class="space-y-2.5 max-h-64 overflow-y-auto text-sm"></div>
+            </div>
+
+            <div class="rounded-xl border border-rose-300 bg-rose-50/70 p-4">
+              <div class="text-sm font-bold text-rose-900 mb-3 flex items-center justify-between">
+                <span>Mục lỗi / hỏng dữ liệu</span>
+                <span id="recFailCount" class="font-mono px-2.5 py-0.5 rounded bg-rose-200 text-rose-900">0</span>
+              </div>
+              <div id="recFailList" class="space-y-2.5 max-h-64 overflow-y-auto text-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: KHÓA / MỞ KHÓA MẬT KHẨU CHO TỆP BẤT KỲ -->
+    <section id="tab-crypto" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-4 shadow-xs">
+          <h2 class="text-lg font-bold text-navydeep">Khóa mật khẩu tệp (.KSEAL)</h2>
+
+          <div>
+            <button id="btnPickLockTarget" type="button"
+              class="w-full py-3.5 px-4 rounded-xl text-sm font-semibold bg-cardblue hover:bg-blue-100 text-navydeep border border-linebright border-dashed cursor-pointer truncate">
+              Chọn tệp cần đặt mật khẩu...
+            </button>
+            <input id="filePickerLock" type="file" class="hidden" />
+            <div id="lockSelectedInfo" class="font-mono text-xs font-semibold text-royal mt-2 truncate">Chưa chọn tệp nào</div>
+          </div>
+
+          <div>
+            <label for="lockPassInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Mật khẩu bảo vệ</label>
+            <input id="lockPassInput" type="password" placeholder="Nhập mật khẩu..."
+              class="w-full text-sm bg-white border border-linebright focus:border-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-900" />
+          </div>
+
+          <div>
+            <label for="lockPassConfirm" class="block text-sm font-semibold text-slate-700 mb-1.5">Xác nhận mật khẩu</label>
+            <input id="lockPassConfirm" type="password" placeholder="Nhập lại mật khẩu..."
+              class="w-full text-sm bg-white border border-linebright focus:border-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-900" />
+          </div>
+
+          <button id="btnExecuteLock" type="button"
+            class="w-full py-3 rounded-xl text-sm font-bold bg-royal hover:bg-royalhover text-white transition cursor-pointer">
+            Khóa mật khẩu &amp; Tải gói .KSEAL
+          </button>
+        </div>
+
+        <div class="bg-surface border border-line rounded-2xl p-6 sm:p-7 space-y-4 shadow-xs">
+          <h2 class="text-lg font-bold text-navydeep">Mở khóa tệp (.KSEAL)</h2>
+
+          <div>
+            <button id="btnPickUnlockTarget" type="button"
+              class="w-full py-3.5 px-4 rounded-xl text-sm font-semibold bg-cardblue hover:bg-blue-100 text-navydeep border border-linebright border-dashed cursor-pointer truncate">
+              Chọn tệp .kseal cần mở khóa...
+            </button>
+            <input id="filePickerUnlock" type="file" accept=".kseal" class="hidden" />
+            <div id="unlockSelectedInfo" class="font-mono text-xs font-semibold text-amber-800 mt-2 truncate">Chưa chọn tệp .kseal</div>
+          </div>
+
+          <div>
+            <label for="unlockPassInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Nhập mật khẩu giải mã</label>
+            <input id="unlockPassInput" type="password" placeholder="Nhập mật khẩu..."
+              class="w-full text-sm bg-white border border-linebright focus:border-royal focus:outline-none rounded-xl px-3.5 py-2.5 text-slate-900" />
+          </div>
+
+          <div class="pt-1">
+            <button id="btnExecuteUnlock" type="button"
+              class="w-full py-3 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer">
+              Xác thực mật khẩu &amp; Khôi phục tệp gốc
+            </button>
+          </div>
+
+          <div id="unlockStatusNote" class="hidden rounded-xl border p-4 text-sm font-semibold"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER XANH NAVY ĐỒNG BỘ -->
+  <footer class="bg-navydeep text-blue-100 border-t border-navymid px-5 sm:px-7 py-3 text-xs">
+    <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span class="font-medium text-white">T07 KerSeal - Phần mềm nén và giải nén bảo mật</span>
+      <span class="font-mono text-xs text-amber-300">Client-Side Web App</span>
+    </div>
+  </footer>
+
+  <!-- TẢI CÁC MÔ-ĐUN XỬ LÝ THEO THỨ TỰ PHỤ THUỘC -->
+  <script src="./js/validator.js"></script>
+  <script src="./js/crypto-hash.js"></script>
+  <script src="./js/archive.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
